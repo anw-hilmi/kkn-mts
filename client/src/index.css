@@ -1,0 +1,66 @@
+@import "tailwindcss";
+
+@theme {
+  /* Warna Utama Brand (Hijau Khas Logo MTs. Assya'diyah) */
+  --color-brand-50: #f0fdf0;
+  --color-brand-100: #dcfce0;
+  --color-brand-200: #bbf7c2;
+  --color-brand-300: #86ef93;
+  --color-brand-400: #4ade5c;
+  --color-brand-500: #16b82b;
+  --color-brand-600: #0e961f;
+  --color-brand-700: #0a7518;
+  --color-brand-800: #0a5b14;
+  --color-brand-900: #094911;
+  --color-brand-950: #042b09;
+
+  /* Warna Permukaan & Latar Belakang */
+  --color-surface-base: #ffffff;
+  --color-surface-subtle: #f7faf7;
+  --color-surface-muted: #eff5ef;
+  --color-surface-tint: #eefcee;
+
+  /* Warna Teks & Tipografi (Diambil dari Aksen Hitam Logo) */
+  --color-ink-primary: #141714;
+  --color-ink-secondary: #2e362e;
+  --color-ink-muted: #5c665c;
+  --color-ink-inverse: #ffffff;
+
+  /* Warna Garis Pembatas & Aksen (Emas Kitab & Marun Layar Logo) */
+  --color-line-subtle: #dce3dc;
+  --color-line-brand: #b5ebb9;
+  --color-accent-gold: #c28e2e;
+  --color-accent-gold-soft: #fcf3de;
+  --color-accent-maroon: #8a4250;
+  --color-accent-wa: #25d366;
+  --color-accent-wa-hover: #1ebe5d;
+}
+
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+body {
+  background-color: var(--color-surface-base);
+  color: var(--color-ink-primary);
+  font-family:
+    "Inter",
+    system-ui,
+    -apple-system,
+    sans-serif;
+  overflow-x: hidden;
+}
+
+/* Sembunyikan scrollbar horizontal pada carousel */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
