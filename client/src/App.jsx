@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Lenis from "lenis";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -21,21 +21,63 @@ import ScrollReveal from "./components/ScrollReveal";
 
 gsap.registerPlugin(ScrollTrigger);
 
+const SITE_DATA_CACHE_KEY = "mts_site_data_cache";
+const AUTO_REFRESH_INTERVAL_MS = 10_000;
+
+const readCache = () => {
+  try {
+    const raw = localStorage.getItem(SITE_DATA_CACHE_KEY);
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null;
+  }
+};
+
 export default function App() {
-  const [siteData, setSiteData] = useState(null);
-  const [loading, setLoading] = useState(true);
+  const [siteData, setSiteData] = useState(() => readCache());
+  const [loading, setLoading] = useState(() => !readCache());
   const [error, setError] = useState("");
+  const lastJsonRef = useRef(siteData ? JSON.stringify(siteData) : "");
 
   useEffect(() => {
-    fetchSiteData()
-      .then((res) => setSiteData(res))
-      .catch((err) => setError(err.message))
-      .finally(() => setLoading(false));
+    let isMounted = true;
+
+    const loadSiteData = async () => {
+      try {
+        const res = await fetchSiteData();
+        if (!isMounted) return;
+
+        const nextJson = JSON.stringify(res);
+        if (nextJson !== lastJsonRef.current) {
+          lastJsonRef.current = nextJson;
+          setSiteData(res);
+          localStorage.setItem(SITE_DATA_CACHE_KEY, nextJson);
+        }
+        setError("");
+      } catch (err) {
+        if (!isMounted) return;
+        if (!lastJsonRef.current) {
+          setError(err.message);
+        }
+      } finally {
+        if (isMounted) setLoading(false);
+      }
+    };
+
+    loadSiteData();
+    const interval = setInterval(loadSiteData, AUTO_REFRESH_INTERVAL_MS);
+
+    return () => {
+      isMounted = false;
+      clearInterval(interval);
+    };
   }, []);
+
+  const hasData = Boolean(siteData);
 
   // Smooth Scroll Lenis + GSAP ScrollTrigger
   useEffect(() => {
-    if (!siteData) return;
+    if (!hasData) return;
 
     const lenis = new Lenis({
       duration: 1.15,
@@ -57,7 +99,7 @@ export default function App() {
       lenis.destroy();
       delete window.lenis;
     };
-  }, [siteData]);
+  }, [hasData]);
 
   if (loading) {
     return (
@@ -67,7 +109,7 @@ export default function App() {
     );
   }
 
-  if (error || !siteData) {
+  if (error && !siteData) {
     return (
       <div className="min-h-screen bg-surface-base text-red-600 flex items-center justify-center p-4 text-sm">
         {error || "Gagal memuat data website."}
