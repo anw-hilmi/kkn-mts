@@ -90,7 +90,7 @@ export const ACTIVITIES_CONFIG = {
 export const ACHIEVEMENTS_CONFIG = {
   title: "Siswa & Madrasah Berprestasi",
   subtitle:
-    "Apresiasi pencapaian terbaik putra-putri kami. Klik kartu di tengah untuk melihat detail kejuaraan.",
+    "Apresiasi pencapaian terbaik putra-putri kami. Geser atau klik kartu di samping untuk melihat pencapaian siswa",
   autoplayMs: 3500,
   modalLabels: {
     winner: "Peraih",
@@ -105,9 +105,9 @@ export const ACHIEVEMENTS_CONFIG = {
 export const SPMB_CONFIG = {
   title: "Sistem Penerimaan Murid Baru (SPMB)",
   subtitle:
-    "Pendaftaran MTs. Assya'diyah Sungi Kulon dilakukan secara online terpusat melalui website resmi Yayasan Banu Thoyyib / Pondok Pesantren Kramat.",
+    "Pendaftaran {schoolName} dilakukan secara online terpusat melalui website resmi {foundation}.",
   registrationLabel: "Daftar Online Sekarang",
-  brochureTitle: "Brosur SPMB MTs. Assya'diyah",
+  brochureTitle: "Brosur SPMB {schoolName}",
   downloadLabel: "Unduh Brosur",
   previewHint: "Ketuk brosur untuk memperbesar",
 };
@@ -118,7 +118,7 @@ export const SPMB_CONFIG = {
 export const FAQ_CONFIG = {
   title: "Pertanyaan yang Sering Diajukan",
   subtitle:
-    "Temukan jawaban cepat seputar pendaftaran, jam belajar, dan ketentuan administrasi madrasah.",
+    "Temukan jawaban cepat untuk berbagai pertanyaan yang paling sering diajukan oleh calon murid dan orang tua seputar MTs. Assya'diyah.",
   helpCard: {
     title: "Masih ada pertanyaan lain seputar pendaftaran?",
     subtitle:

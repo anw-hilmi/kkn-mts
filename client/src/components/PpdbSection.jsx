@@ -6,15 +6,29 @@ import {
   HiOutlineXMark,
   HiOutlineArrowDownTray,
 } from "react-icons/hi2";
-import { SPMB_CONFIG } from "../data/schoolData";
+import { SCHOOL_INFO, SPMB_CONFIG } from "../data/schoolData";
 
-export default function PpdbSection({ spmb = {}, config = SPMB_CONFIG }) {
+export default function PpdbSection({
+  schoolInfo = SCHOOL_INFO,
+  spmb = {},
+  config = SPMB_CONFIG,
+}) {
   const [isBrochureOpen, setIsBrochureOpen] = useState(false);
 
   const data = {
     ...config,
     ...spmb,
   };
+
+  const subtitle = (spmb?.subtitle || config.subtitle || "")
+    .replaceAll("{schoolName}", schoolInfo.fullName || schoolInfo.name || "")
+    .replaceAll("{foundation}", schoolInfo.foundation || "");
+
+  const brochureTitle = (
+    spmb?.brochureTitle ||
+    config.brochureTitle ||
+    ""
+  ).replaceAll("{schoolName}", schoolInfo.name || "");
 
   useEffect(() => {
     if (!isBrochureOpen) return;
@@ -39,7 +53,7 @@ export default function PpdbSection({ spmb = {}, config = SPMB_CONFIG }) {
             {data.title}
           </h2>
           <p className="text-xs sm:text-sm lg:text-base text-ink-muted leading-relaxed">
-            {data.subtitle}
+            {subtitle}
           </p>
         </div>
 
@@ -47,12 +61,12 @@ export default function PpdbSection({ spmb = {}, config = SPMB_CONFIG }) {
           <button
             type="button"
             onClick={() => setIsBrochureOpen(true)}
-            aria-label={`Perbesar ${data.brochureTitle}`}
+            aria-label={`Perbesar ${brochureTitle}`}
             className="group relative block w-full aspect-[297/210] overflow-hidden rounded-xl sm:rounded-2xl border border-line-subtle bg-surface-subtle cursor-zoom-in focus:outline-none focus:ring-2 focus:ring-brand-500"
           >
             <img
               src={data.brochureImage}
-              alt={data.brochureTitle}
+              alt={brochureTitle}
               loading="lazy"
               className="w-full h-full object-cover transition duration-300 group-hover:scale-[1.02]"
             />
@@ -98,7 +112,7 @@ export default function PpdbSection({ spmb = {}, config = SPMB_CONFIG }) {
             >
               <div className="flex items-center justify-between gap-3 px-4 sm:px-5 py-3 border-b border-line-subtle">
                 <h3 className="text-xs sm:text-base font-bold text-ink-primary truncate">
-                  {data.brochureTitle}
+                  {brochureTitle}
                 </h3>
                 <div className="flex items-center gap-2 shrink-0">
                   <a
@@ -128,7 +142,7 @@ export default function PpdbSection({ spmb = {}, config = SPMB_CONFIG }) {
                 <div className="w-full aspect-[297/210] overflow-hidden rounded-xl bg-white">
                   <img
                     src={data.brochureImage}
-                    alt={data.brochureTitle}
+                    alt={brochureTitle}
                     className="w-full h-full object-contain"
                   />
                 </div>
