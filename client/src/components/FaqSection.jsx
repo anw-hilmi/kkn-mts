@@ -4,14 +4,16 @@ import {
   HiOutlineChevronDown,
   HiOutlineChatBubbleLeftRight,
 } from "react-icons/hi2";
-import { FAQ_CONFIG, FAQ_DATA, SCHOOL_INFO } from "../data/schoolData";
+import { FAQ_CONFIG, SCHOOL_INFO } from "../data/schoolData";
 
 export default function FaqSection({
-  faqs = FAQ_DATA,
+  faqs = [],
   schoolInfo = SCHOOL_INFO,
   config = FAQ_CONFIG,
 }) {
   const [openIndex, setOpenIndex] = useState(0);
+
+  if (!faqs.length) return null;
 
   const toggleItem = (idx) => {
     setOpenIndex((prev) => (prev === idx ? -1 : idx));
@@ -35,7 +37,6 @@ export default function FaqSection({
       className="py-12 sm:py-16 lg:py-24 bg-surface-subtle border-b border-line-subtle"
     >
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8 sm:space-y-10">
-        {/* Header */}
         <div className="text-center max-w-2xl mx-auto space-y-2.5">
           <h2 className="text-2xl sm:text-4xl font-extrabold text-ink-primary tracking-tight">
             {config.title}
@@ -45,13 +46,12 @@ export default function FaqSection({
           </p>
         </div>
 
-        {/* Daftar Akordeon FAQ */}
         <div className="space-y-3 sm:space-y-3.5">
           {faqs.map((item, idx) => {
             const isOpen = openIndex === idx;
             return (
               <div
-                key={item.question}
+                key={item.id || item.question}
                 className={`rounded-2xl border transition-all duration-200 ${
                   isOpen
                     ? "border-brand-400 bg-surface-base shadow-md shadow-brand-900/5"
@@ -114,7 +114,6 @@ export default function FaqSection({
           })}
         </div>
 
-        {/* Kartu Bantuan Lanjutan */}
         <div className="rounded-2xl border border-line-brand bg-surface-tint p-5 sm:p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div className="space-y-1">
             <p className="font-bold text-sm sm:text-base text-ink-primary">

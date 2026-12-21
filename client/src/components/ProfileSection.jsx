@@ -1,26 +1,30 @@
 import { useState } from "react";
-import { motion } from "motion/react";
+import { motion, AnimatePresence } from "motion/react";
 import {
   HiOutlineBuildingLibrary,
   HiOutlineSparkles,
   HiOutlineClipboardDocument,
   HiOutlineCheck,
   HiOutlineCheckBadge,
+  HiOutlineChevronDown,
+  HiOutlineChevronUp,
 } from "react-icons/hi2";
-import {
-  PROFILE_CONFIG,
-  SCHOOL_INFO,
-  SCHOOL_MISSIONS,
-  ADAB_VALUES,
-} from "../data/schoolData";
+import { PROFILE_CONFIG, SCHOOL_INFO } from "../data/schoolData.js";
+
+const INITIAL_MISSIONS_COUNT = 4;
 
 export default function ProfileSection({
   schoolInfo = SCHOOL_INFO,
-  adabValues = ADAB_VALUES,
-  missions = SCHOOL_MISSIONS,
   config = PROFILE_CONFIG,
 }) {
   const [copiedNpsn, setCopiedNpsn] = useState(false);
+  const [showAllMissions, setShowAllMissions] = useState(false);
+
+  const missions = schoolInfo.missions || [];
+  const visibleMissions = showAllMissions
+    ? missions
+    : missions.slice(0, INITIAL_MISSIONS_COUNT);
+  const hasMoreMissions = missions.length > INITIAL_MISSIONS_COUNT;
 
   const handleCopyNpsn = async () => {
     try {
@@ -32,17 +36,12 @@ export default function ProfileSection({
     }
   };
 
-  const historyText =
-    schoolInfo.history ||
-    config.history.fallbackTemplate.replace("{fullName}", schoolInfo.fullName);
-
   return (
     <section
       id="profil"
       className="py-12 sm:py-16 lg:py-24 bg-surface-subtle border-y border-line-subtle"
     >
       <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6 sm:space-y-10">
-        {/* Header Section */}
         <div className="text-center max-w-2xl mx-auto space-y-2.5">
           <h2 className="text-2xl sm:text-4xl font-extrabold text-ink-primary tracking-tight">
             {config.title}
@@ -52,26 +51,6 @@ export default function ProfileSection({
           </p>
         </div>
 
-        {/* Tentang & Sejarah */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.2 }}
-          transition={{ duration: 0.5 }}
-          className="rounded-2xl sm:rounded-3xl border border-line-subtle bg-surface-base p-5 sm:p-8 shadow-xs space-y-2.5"
-        >
-          <p className="text-[11px] sm:text-xs font-bold tracking-widest uppercase text-brand-700">
-            {config.history.eyebrow}
-          </p>
-          <h3 className="text-lg sm:text-2xl font-extrabold text-ink-primary tracking-tight">
-            {config.history.titlePrefix} {schoolInfo.name}
-          </h3>
-          <p className="text-xs sm:text-sm text-ink-secondary leading-relaxed">
-            {historyText}
-          </p>
-        </motion.div>
-
-        {/* 1. Visi, Misi & Nilai Inti (ADAB) */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -89,41 +68,54 @@ export default function ProfileSection({
           </div>
 
           <blockquote className="rounded-2xl border-l-4 border-brand-600 bg-surface-tint p-4 sm:p-5 text-sm sm:text-base font-semibold text-brand-950 italic leading-relaxed">
-            &ldquo;{config.visionQuote}&rdquo;
+            &ldquo;{schoolInfo.visionQuote}&rdquo;
           </blockquote>
 
-          {/* Misi */}
-          <ul className="space-y-2.5 text-xs sm:text-sm text-ink-secondary">
-            {missions.map((mission) => (
-              <li key={mission} className="flex items-start gap-2.5">
-                <HiOutlineCheckBadge className="text-brand-600 text-lg shrink-0 mt-0.5" />
-                <span className="leading-relaxed">{mission}</span>
-              </li>
-            ))}
-          </ul>
+          <div className="space-y-4">
+            <ul className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs sm:text-sm text-ink-secondary">
+              <AnimatePresence initial={false}>
+                {visibleMissions.map((mission, idx) => (
+                  <motion.li
+                    key={`${mission}-${idx}`}
+                    initial={{ opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -6 }}
+                    transition={{ duration: 0.2 }}
+                    className="flex items-start gap-2.5 rounded-xl bg-surface-subtle/60 border border-line-subtle/60 p-3"
+                  >
+                    <HiOutlineCheckBadge className="text-brand-600 text-lg shrink-0 mt-0.5" />
+                    <span className="leading-relaxed">{mission}</span>
+                  </motion.li>
+                ))}
+              </AnimatePresence>
+            </ul>
 
-          {/* 4 Nilai Inti ADAB */}
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 pt-1">
-            {adabValues.map((val) => (
-              <div
-                key={val.title}
-                className="rounded-2xl border border-line-subtle bg-surface-subtle p-3.5 sm:p-4 hover:border-brand-300 transition"
+            {hasMoreMissions && (
+              <button
+                type="button"
+                onClick={() => setShowAllMissions((prev) => !prev)}
+                aria-expanded={showAllMissions}
+                className="w-full min-h-11 inline-flex items-center justify-center gap-2 rounded-xl border border-line-brand bg-brand-50 hover:bg-brand-100 text-brand-800 text-xs sm:text-sm font-bold transition active:scale-[0.99] cursor-pointer"
               >
-                <span className="inline-block text-lg font-extrabold text-brand-700 mb-0.5">
-                  {val.letter}
-                </span>
-                <h4 className="font-bold text-ink-primary text-xs sm:text-sm">
-                  {val.title}
-                </h4>
-                <p className="text-[11px] sm:text-xs text-ink-muted mt-0.5 leading-snug">
-                  {val.desc}
-                </p>
-              </div>
-            ))}
+                {showAllMissions ? (
+                  <>
+                    <span>Tampilkan lebih sedikit</span>
+                    <HiOutlineChevronUp className="text-base" />
+                  </>
+                ) : (
+                  <>
+                    <span>
+                      Lihat semua misi (
+                      {missions.length - INITIAL_MISSIONS_COUNT} lainnya)
+                    </span>
+                    <HiOutlineChevronDown className="text-base" />
+                  </>
+                )}
+              </button>
+            )}
           </div>
         </motion.div>
 
-        {/* 2. Identitas & Legalitas Resmi */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -140,22 +132,22 @@ export default function ProfileSection({
             </h3>
           </div>
 
-          {/* Banner Akreditasi */}
           <div className="flex items-center gap-3.5 sm:gap-4 rounded-2xl border border-line-brand bg-brand-50/70 p-4">
             <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-brand-600 text-white font-extrabold text-lg sm:text-xl flex items-center justify-center shrink-0">
-              {config.accreditationBadge}
+              {schoolInfo.accreditationBadge}
             </div>
             <div className="min-w-0">
               <p className="font-bold text-brand-900 text-sm sm:text-base">
                 {schoolInfo.accreditation}
               </p>
-              <p className="text-xs text-brand-700 mt-0.5 break-words">
-                {schoolInfo.accreditationSk}
-              </p>
+              {schoolInfo.accreditationSk && (
+                <p className="text-xs text-brand-700 mt-0.5 break-words">
+                  {schoolInfo.accreditationSk}
+                </p>
+              )}
             </div>
           </div>
 
-          {/* Rincian Identitas Responsif */}
           <dl className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-4 text-xs sm:text-sm">
             <div className="rounded-2xl border border-line-subtle bg-surface-subtle p-4 space-y-1">
               <dt className="text-ink-muted">{config.labels.schoolName}</dt>

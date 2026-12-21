@@ -62,8 +62,7 @@ export default function Hero({
     >
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-6 sm:space-y-8">
         <h1 className="hero-stagger text-3xl sm:text-5xl lg:text-6xl font-extrabold text-ink-primary leading-[1.15] tracking-tight">
-          {config.titlePrefix}{" "}
-          <span className="text-brand-700">{config.titleHighlight}</span>
+          {config.titlePrefix} {config.titleHighlight}
           {config.titleSuffix}
         </h1>
 

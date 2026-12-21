@@ -8,7 +8,6 @@ import {
   HiOutlineSquares2X2,
   HiOutlineCheckBadge,
 } from "react-icons/hi2";
-import { STATS_DATA } from "../data/schoolData";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -19,7 +18,7 @@ const ICON_MAP = {
   certified: HiOutlineCheckBadge,
 };
 
-export default function StatsSection({ stats = STATS_DATA }) {
+export default function StatsSection({ stats = [] }) {
   const sectionRef = useRef(null);
 
   const visibleStats = stats.filter(
@@ -30,6 +29,8 @@ export default function StatsSection({ stats = STATS_DATA }) {
   );
 
   useEffect(() => {
+    if (!visibleStats.length) return;
+
     const ctx = gsap.context(() => {
       const counters = gsap.utils.toArray(".stat-number");
       counters.forEach((el) => {
@@ -55,6 +56,8 @@ export default function StatsSection({ stats = STATS_DATA }) {
 
     return () => ctx.revert();
   }, [visibleStats.length]);
+
+  if (!visibleStats.length) return null;
 
   return (
     <section ref={sectionRef} className="py-10 sm:py-12 bg-surface-base">

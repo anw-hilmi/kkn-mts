@@ -2,7 +2,6 @@ import {
   HiOutlineMapPin,
   HiOutlinePhone,
   HiOutlineEnvelope,
-  HiOutlineArrowUp,
 } from "react-icons/hi2";
 import { FaInstagram, FaFacebookF, FaTiktok } from "react-icons/fa6";
 import {
@@ -31,20 +30,10 @@ export default function Footer({
     ? `https://wa.me/${waDigits.startsWith("0") ? `62${waDigits.slice(1)}` : waDigits}`
     : "#";
 
-  const scrollToTop = () => {
-    if (window.lenis) {
-      window.lenis.scrollTo(0, { duration: 0.9 });
-    } else {
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    }
-  };
-
   return (
     <footer className="bg-brand-950 text-white border-t border-brand-800">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-8 sm:pt-14 sm:pb-10 space-y-8">
-        {/* Grid 2 Kolom Seimbang */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-12 items-start">
-          {/* Kolom Kiri: Identitas Brand & Sosial Media */}
           <div className="space-y-4">
             <div className="flex items-center gap-3.5">
               <img
@@ -66,14 +55,14 @@ export default function Footer({
               {schoolInfo.tagline}. {config.descriptionSuffix}
             </p>
 
-            {/* Ikon Media Sosial */}
             <div className="flex items-center gap-3 pt-1">
               {socialLinks.map((soc) => {
                 const Icon = SOCIAL_ICON_MAP[soc.iconName];
+                const href = schoolInfo.socials?.[soc.key] || soc.href || "#";
                 return (
                   <a
                     key={soc.name}
-                    href={soc.href}
+                    href={href}
                     target="_blank"
                     rel="noreferrer"
                     aria-label={soc.name}
@@ -86,7 +75,6 @@ export default function Footer({
             </div>
           </div>
 
-          {/* Kolom Kanan: Sekretariat & Kontak */}
           <div className="space-y-3.5 md:justify-self-end md:max-w-sm w-full">
             <h4 className="text-xs font-bold tracking-widest uppercase text-brand-300">
               {config.secretariatTitle}
@@ -120,23 +108,6 @@ export default function Footer({
               </li>
             </ul>
           </div>
-        </div>
-
-        {/* Bottom Copyright & Tombol Kembali ke Atas */}
-        <div className="pt-6 border-t border-brand-900 flex flex-col-reverse sm:flex-row items-center justify-between gap-4 text-xs text-brand-300">
-          <p className="text-center sm:text-left">
-            © {config.copyrightYear} {schoolInfo.fullName}.{" "}
-            {config.copyrightSuffix}
-          </p>
-          <button
-            type="button"
-            onClick={scrollToTop}
-            aria-label={config.backToTopLabel}
-            className="min-h-9 inline-flex items-center gap-1.5 rounded-xl border border-brand-800 bg-brand-900 hover:bg-brand-800 text-brand-200 hover:text-white px-3.5 py-1.5 transition active:scale-95 cursor-pointer shrink-0"
-          >
-            <HiOutlineArrowUp className="text-sm" />
-            <span>{config.backToTopLabel}</span>
-          </button>
         </div>
       </div>
     </footer>

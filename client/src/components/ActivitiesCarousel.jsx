@@ -1,16 +1,26 @@
 import { useEffect, useState, useRef } from "react";
 import { motion } from "motion/react";
 import { HiOutlineChevronLeft, HiOutlineChevronRight } from "react-icons/hi2";
-import { ACTIVITIES_CONFIG, ACTIVITIES_DATA } from "../data/schoolData";
+import { ACTIVITIES_CONFIG } from "../data/schoolData";
 
 export default function ActivitiesCarousel({
-  activities = ACTIVITIES_DATA,
+  activities = [],
   config = ACTIVITIES_CONFIG,
 }) {
   const [activeIndex, setActiveIndex] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
   const touchStartX = useRef(0);
   const total = activities.length;
+
+  useEffect(() => {
+    if (isPaused || total <= 1) return;
+    const timer = setInterval(() => {
+      setActiveIndex((prev) => (prev + 1) % total);
+    }, config.autoplayMs);
+    return () => clearInterval(timer);
+  }, [isPaused, total, config.autoplayMs]);
+
+  if (!total) return null;
 
   const prevSlide = () => {
     setActiveIndex((prev) => (prev - 1 + total) % total);
@@ -19,15 +29,6 @@ export default function ActivitiesCarousel({
   const nextSlide = () => {
     setActiveIndex((prev) => (prev + 1) % total);
   };
-
-  // Autoplay mengambil durasi dari config (berhenti saat hover)
-  useEffect(() => {
-    if (isPaused || total <= 1) return;
-    const timer = setInterval(() => {
-      setActiveIndex((prev) => (prev + 1) % total);
-    }, config.autoplayMs);
-    return () => clearInterval(timer);
-  }, [isPaused, total, config.autoplayMs]);
 
   const handleTouchStart = (e) => {
     touchStartX.current = e.touches[0].clientX;
@@ -84,7 +85,6 @@ export default function ActivitiesCarousel({
       className="py-14 sm:py-16 lg:py-24 bg-surface-base overflow-hidden"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
-        {/* Header */}
         <div className="text-center max-w-2xl mx-auto space-y-2.5">
           <h2 className="text-2xl sm:text-4xl font-extrabold text-ink-primary tracking-tight">
             {config.title}
@@ -94,7 +94,6 @@ export default function ActivitiesCarousel({
           </p>
         </div>
 
-        {/* 3D Carousel Stage */}
         <div
           className="relative flex items-center justify-center h-[390px] sm:h-[440px] touch-pan-y"
           style={{ perspective: "1200px" }}
@@ -129,7 +128,6 @@ export default function ActivitiesCarousel({
                     : "border-line-subtle shadow-md"
                 }`}
               >
-                {/* Foto Kegiatan */}
                 <div className="relative h-56 sm:h-64 overflow-hidden bg-brand-950">
                   <img
                     src={item.image}
@@ -138,12 +136,8 @@ export default function ActivitiesCarousel({
                     draggable={false}
                     className="w-full h-full object-cover"
                   />
-                  <span className="absolute top-3 left-3 rounded-lg bg-brand-700 px-2.5 py-1 text-[10px] font-bold tracking-wider uppercase text-white">
-                    {item.badge}
-                  </span>
                 </div>
 
-                {/* Deskripsi Bawah */}
                 <div className="p-4 sm:p-5 space-y-1.5 bg-surface-base">
                   <h4 className="text-base sm:text-lg font-bold text-ink-primary leading-snug line-clamp-1">
                     {item.title}
@@ -157,7 +151,6 @@ export default function ActivitiesCarousel({
           })}
         </div>
 
-        {/* Kontrol Navigasi (Panah + Dots) */}
         <div className="flex items-center justify-center gap-4">
           <button
             type="button"

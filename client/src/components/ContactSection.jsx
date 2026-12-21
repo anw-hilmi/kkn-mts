@@ -32,10 +32,15 @@ export default function ContactSection({
   socialChannels = SOCIAL_CHANNELS,
 }) {
   const [copied, setCopied] = useState(false);
-  const waDigits = (schoolInfo.whatsappDisplay || "").replace(/\D/g, "");
+  const waDigits = (
+    schoolInfo.whatsapp ||
+    schoolInfo.whatsappDisplay ||
+    ""
+  ).replace(/\D/g, "");
   const waHref = waDigits
     ? `https://wa.me/${waDigits.startsWith("0") ? `62${waDigits.slice(1)}` : waDigits}`
     : "#";
+  const operatingHours = schoolInfo.operatingHours || [];
 
   const handleCopyWa = async () => {
     try {
@@ -63,7 +68,6 @@ export default function ContactSection({
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-8">
-          {/* Kolom Kiri: Sekretariat & Media Sosial */}
           <div className="lg:col-span-5 space-y-5 sm:space-y-6">
             <div className="rounded-2xl sm:rounded-3xl border border-line-subtle bg-surface-base p-5 sm:p-7 shadow-xs space-y-5">
               <h3 className="text-base sm:text-lg font-bold text-ink-primary">
@@ -93,9 +97,9 @@ export default function ContactSection({
                     <p className="font-bold text-ink-primary text-xs sm:text-sm">
                       {config.labels.hours}
                     </p>
-                    {config.operatingHours.map((line, idx) => (
+                    {operatingHours.map((line, idx) => (
                       <p
-                        key={line}
+                        key={`${line}-${idx}`}
                         className={`text-xs text-ink-muted ${idx === 0 ? "mt-0.5" : ""}`}
                       >
                         {line}
@@ -131,7 +135,6 @@ export default function ContactSection({
                 </div>
               </div>
 
-              {/* Tombol Aksi Ramah Sentuh Mobile */}
               <div className="grid grid-cols-2 gap-2.5 pt-1">
                 <a
                   href={waHref}
@@ -162,7 +165,6 @@ export default function ContactSection({
               </div>
             </div>
 
-            {/* Kanal Media Sosial (Sejajar 3 Kolom di Semua Layar) */}
             <div className="rounded-2xl sm:rounded-3xl border border-line-subtle bg-surface-base p-4 sm:p-6 shadow-xs space-y-3.5">
               <h4 className="text-xs sm:text-sm font-bold text-ink-primary">
                 {config.socialTitle}
@@ -170,10 +172,11 @@ export default function ContactSection({
               <div className="grid grid-cols-3 gap-2 sm:gap-3">
                 {socialChannels.map((soc) => {
                   const Icon = SOCIAL_ICON_MAP[soc.iconName];
+                  const href = schoolInfo.socials?.[soc.key] || soc.href || "#";
                   return (
                     <a
                       key={soc.name}
-                      href={soc.href}
+                      href={href}
                       target="_blank"
                       rel="noreferrer"
                       className="flex flex-col items-center justify-center text-center gap-1.5 rounded-xl sm:rounded-2xl border border-line-subtle bg-surface-subtle hover:border-brand-300 hover:bg-brand-50/60 p-3 min-h-[76px] transition active:scale-95"
@@ -191,7 +194,6 @@ export default function ContactSection({
             </div>
           </div>
 
-          {/* Kolom Kanan: Google Maps Embed */}
           <div className="lg:col-span-7">
             <div className="h-full rounded-2xl sm:rounded-3xl border border-line-subtle bg-surface-subtle p-2.5 sm:p-3 flex flex-col justify-between gap-3 shadow-xs">
               <div className="w-full h-60 sm:h-80 lg:h-[430px] rounded-xl sm:rounded-2xl overflow-hidden bg-surface-muted">

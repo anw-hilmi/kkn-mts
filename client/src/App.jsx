@@ -3,17 +3,8 @@ import Lenis from "lenis";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
-import {
-  SCHOOL_INFO,
-  STATS_DATA,
-  ADAB_VALUES,
-  ACTIVITIES_DATA,
-  ACHIEVEMENTS_DATA,
-  PPDB_STEPS,
-  PPDB_WAVES,
-  PPDB_REQUIREMENTS,
-  FAQ_DATA,
-} from "./data/schoolData";
+import { SCHOOL_INFO } from "./data/schoolData";
+import { fetchSiteData } from "./services/api";
 
 import Navbar from "./components/Navbar";
 import Hero from "./components/Hero";
@@ -30,51 +21,28 @@ import ScrollReveal from "./components/ScrollReveal";
 
 gsap.registerPlugin(ScrollTrigger);
 
-const STORAGE_KEY = "sit_alhikmah_site_data_v1";
-
-const DEFAULT_SITE_DATA = {
-  schoolInfo: SCHOOL_INFO,
-  stats: STATS_DATA,
-  adabValues: ADAB_VALUES,
-  activities: ACTIVITIES_DATA,
-  achievements: ACHIEVEMENTS_DATA,
-  ppdbSteps: PPDB_STEPS,
-  ppdbWaves: PPDB_WAVES,
-  ppdbRequirements: PPDB_REQUIREMENTS,
-  faqs: FAQ_DATA,
-};
-
 export default function App() {
-  // 1. Inisialisasi state dari localStorage (fallback ke DEFAULT_SITE_DATA)
-  const [siteData] = useState(() => {
-    try {
-      const saved = localStorage.getItem(STORAGE_KEY);
-      return saved
-        ? { ...DEFAULT_SITE_DATA, ...JSON.parse(saved) }
-        : DEFAULT_SITE_DATA;
-    } catch {
-      return DEFAULT_SITE_DATA;
-    }
-  });
+  const [siteData, setSiteData] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
-  // 2. Sinkronisasi otomatis ke localStorage setiap kali siteData berubah
   useEffect(() => {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(siteData));
-    } catch (error) {
-      console.error("Gagal menyimpan ke localStorage:", error);
-    }
-  }, [siteData]);
+    fetchSiteData()
+      .then((res) => setSiteData(res))
+      .catch((err) => setError(err.message))
+      .finally(() => setLoading(false));
+  }, []);
 
-  // 3. Smooth Scroll Lenis + GSAP ScrollTrigger
+  // Smooth Scroll Lenis + GSAP ScrollTrigger
   useEffect(() => {
+    if (!siteData) return;
+
     const lenis = new Lenis({
       duration: 1.15,
       smoothWheel: true,
     });
 
     window.lenis = lenis;
-
     lenis.on("scroll", ScrollTrigger.update);
 
     const updateTicker = (time) => {
@@ -89,21 +57,64 @@ export default function App() {
       lenis.destroy();
       delete window.lenis;
     };
-  }, []);
+  }, [siteData]);
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-surface-base text-ink-primary flex items-center justify-center text-sm">
+        Memuat website...
+      </div>
+    );
+  }
+
+  if (error || !siteData) {
+    return (
+      <div className="min-h-screen bg-surface-base text-red-600 flex items-center justify-center p-4 text-sm">
+        {error || "Gagal memuat data website."}
+      </div>
+    );
+  }
+
+  const schoolInfo = {
+    ...SCHOOL_INFO,
+    ...siteData.profile,
+    ...siteData.contact,
+  };
+
+  const statsArray = [
+    {
+      id: 1,
+      value: siteData.stats.students,
+      suffix: "",
+      label: "Siswa Aktif",
+      iconName: "students",
+    },
+    {
+      id: 2,
+      value: siteData.stats.teachers,
+      suffix: "",
+      label: "Guru",
+      iconName: "teachers",
+    },
+    {
+      id: 3,
+      value: siteData.stats.classes,
+      suffix: "",
+      label: "Rombongan Belajar",
+      iconName: "classes",
+    },
+  ];
 
   return (
     <div className="min-h-screen bg-surface-base text-ink-primary">
-      <Navbar schoolInfo={siteData.schoolInfo} />
+      <Navbar schoolInfo={schoolInfo} />
       <main>
-        <Hero schoolInfo={siteData.schoolInfo} />
+        <Hero schoolInfo={schoolInfo} />
         <ScrollReveal>
-          <StatsSection stats={siteData.stats} />
+          <StatsSection stats={statsArray} />
         </ScrollReveal>
         <ScrollReveal>
-          <ProfileSection
-            schoolInfo={siteData.schoolInfo}
-            adabValues={siteData.adabValues}
-          />
+          <ProfileSection schoolInfo={schoolInfo} />
         </ScrollReveal>
         <ScrollReveal>
           <ActivitiesCarousel activities={siteData.activities} />
@@ -112,22 +123,17 @@ export default function App() {
           <AchievementsCarousel achievements={siteData.achievements} />
         </ScrollReveal>
         <ScrollReveal>
-          <PpdbSection
-            schoolInfo={siteData.schoolInfo}
-            steps={siteData.ppdbSteps}
-            waves={siteData.ppdbWaves}
-            requirements={siteData.ppdbRequirements}
-          />
+          <PpdbSection schoolInfo={schoolInfo} spmb={siteData.spmb} />
         </ScrollReveal>
         <ScrollReveal>
-          <FaqSection faqs={siteData.faqs} schoolInfo={siteData.schoolInfo} />
+          <FaqSection faqs={siteData.faqs} schoolInfo={schoolInfo} />
         </ScrollReveal>
         <ScrollReveal>
-          <ContactSection schoolInfo={siteData.schoolInfo} />
+          <ContactSection schoolInfo={schoolInfo} />
         </ScrollReveal>
       </main>
-      <Footer schoolInfo={siteData.schoolInfo} />
-      <FloatingWhatsApp schoolInfo={siteData.schoolInfo} />
+      <Footer schoolInfo={schoolInfo} />
+      <FloatingWhatsApp schoolInfo={schoolInfo} />
     </div>
   );
 }

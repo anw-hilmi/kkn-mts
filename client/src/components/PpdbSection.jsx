@@ -1,175 +1,142 @@
+import { useEffect, useState } from "react";
+import { motion, AnimatePresence } from "motion/react";
 import {
-  HiOutlineCalendarDays,
-  HiOutlineDocumentCheck,
-  HiOutlineCheckCircle,
-  HiOutlineChatBubbleLeftRight,
-  HiOutlineDocumentArrowDown,
+  HiOutlineArrowTopRightOnSquare,
+  HiOutlineMagnifyingGlassPlus,
+  HiOutlineXMark,
+  HiOutlineArrowDownTray,
 } from "react-icons/hi2";
-import {
-  PPDB_CONFIG,
-  SCHOOL_INFO,
-  PPDB_STEPS,
-  PPDB_WAVES,
-  PPDB_REQUIREMENTS,
-} from "../data/schoolData";
+import { SPMB_CONFIG } from "../data/schoolData";
 
-export default function PpdbSection({
-  schoolInfo = SCHOOL_INFO,
-  steps = PPDB_STEPS,
-  waves = PPDB_WAVES,
-  requirements = PPDB_REQUIREMENTS,
-  config = PPDB_CONFIG,
-}) {
-  const waDigits = (
-    schoolInfo.whatsapp ||
-    schoolInfo.whatsappDisplay ||
-    ""
-  ).replace(/\D/g, "");
-  const normalizedWa = waDigits.startsWith("0")
-    ? `62${waDigits.slice(1)}`
-    : waDigits;
+export default function PpdbSection({ spmb = {}, config = SPMB_CONFIG }) {
+  const [isBrochureOpen, setIsBrochureOpen] = useState(false);
 
-  const waDaftarUrl = `https://wa.me/${normalizedWa}?text=${encodeURIComponent(
-    config.cta.registerMessageTemplate.replace("{schoolName}", schoolInfo.name),
-  )}`;
+  const data = {
+    ...config,
+    ...spmb,
+  };
 
-  const waBrosurUrl = `https://wa.me/${normalizedWa}?text=${encodeURIComponent(
-    config.cta.brochureMessageTemplate.replace("{schoolName}", schoolInfo.name),
-  )}`;
+  useEffect(() => {
+    if (!isBrochureOpen) return;
+    const handleKeyDown = (e) => {
+      if (e.key === "Escape") setIsBrochureOpen(false);
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [isBrochureOpen]);
 
   return (
     <section
-      id="ppdb"
-      className="py-12 sm:py-16 lg:py-24 bg-surface-subtle border-y border-line-subtle"
+      id="spmb"
+      className="scroll-mt-20 py-12 sm:py-16 lg:py-24 bg-surface-subtle border-y border-line-subtle"
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8 sm:space-y-12">
-        {/* Header */}
-        <div className="text-center max-w-2xl mx-auto space-y-2.5">
-          <h2 className="text-2xl sm:text-4xl font-extrabold text-ink-primary tracking-tight">
-            {config.title}
+      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6 sm:space-y-8">
+        <div className="text-center max-w-2xl mx-auto space-y-2.5 sm:space-y-3">
+          <span className="inline-block rounded-full bg-brand-50 border border-line-brand px-3.5 py-1 text-xs font-bold text-brand-700">
+            {data.badge}
+          </span>
+          <h2 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-ink-primary tracking-tight">
+            {data.title}
           </h2>
-          <p className="text-xs sm:text-base text-ink-muted">
-            {config.subtitle}
+          <p className="text-xs sm:text-sm lg:text-base text-ink-muted leading-relaxed">
+            {data.subtitle}
           </p>
         </div>
 
-        {/* 4 Langkah Alur Pendaftaran */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
-          {steps.map((item) => (
-            <div
-              key={item.step}
-              className="rounded-2xl border border-line-subtle bg-surface-base p-5 sm:p-6 shadow-xs space-y-3"
+        <div className="rounded-2xl sm:rounded-3xl border border-line-subtle bg-surface-base p-4 sm:p-6 lg:p-8 shadow-xs space-y-5 sm:space-y-6">
+          <button
+            type="button"
+            onClick={() => setIsBrochureOpen(true)}
+            aria-label={`Perbesar ${data.brochureTitle}`}
+            className="group relative block w-full aspect-[297/210] overflow-hidden rounded-xl sm:rounded-2xl border border-line-subtle bg-surface-subtle cursor-zoom-in focus:outline-none focus:ring-2 focus:ring-brand-500"
+          >
+            <img
+              src={data.brochureImage}
+              alt={data.brochureTitle}
+              loading="lazy"
+              className="w-full h-full object-cover transition duration-300 group-hover:scale-[1.02]"
+            />
+
+            <div className="absolute inset-x-0 bottom-0 p-3 flex justify-end sm:justify-center bg-gradient-to-t from-black/45 via-black/15 to-transparent sm:bg-none sm:inset-0 sm:items-center sm:group-hover:bg-black/25 transition">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-white/95 text-ink-primary px-3 py-1.5 text-[11px] sm:text-xs font-bold shadow-md sm:opacity-0 sm:group-hover:opacity-100 transition">
+                <HiOutlineMagnifyingGlassPlus className="text-base text-brand-700 shrink-0" />
+                <span>{data.previewHint}</span>
+              </span>
+            </div>
+          </button>
+
+          <div className="flex justify-center">
+            <a
+              href={data.registrationUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="w-full sm:w-auto sm:min-w-72 min-h-12 inline-flex items-center justify-center gap-2 rounded-xl bg-brand-700 hover:bg-brand-800 text-white font-bold text-sm sm:text-base px-6 py-3 shadow-sm transition active:scale-95"
             >
-              <div className="w-9 h-9 rounded-xl bg-brand-600 text-white font-extrabold text-sm flex items-center justify-center">
-                {item.step}
-              </div>
-              <h3 className="font-bold text-ink-primary text-sm sm:text-base">
-                {item.title}
-              </h3>
-              <p className="text-xs sm:text-sm text-ink-muted leading-relaxed">
-                {item.desc}
-              </p>
-            </div>
-          ))}
-        </div>
-
-        {/* 2 Kolom: Jadwal Gelombang & Persyaratan Dokumen */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 sm:gap-8">
-          {/* Jadwal Gelombang */}
-          <div className="rounded-2xl sm:rounded-3xl border border-line-subtle bg-surface-base p-5 sm:p-8 shadow-xs space-y-5">
-            <div className="flex items-center gap-2.5">
-              <HiOutlineCalendarDays className="text-2xl text-brand-600 shrink-0" />
-              <h3 className="text-base sm:text-xl font-bold text-ink-primary">
-                {config.wavesTitle}
-              </h3>
-            </div>
-
-            <div className="space-y-3 sm:space-y-3.5">
-              {waves.map((wave) => (
-                <div
-                  key={wave.name}
-                  className={`rounded-2xl border p-4 transition ${
-                    wave.isOpen
-                      ? "border-brand-300 bg-surface-tint"
-                      : "border-line-subtle bg-surface-subtle"
-                  }`}
-                >
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <h4 className="font-bold text-sm sm:text-base text-ink-primary">
-                        {wave.name}
-                      </h4>
-                      {wave.isOpen && (
-                        <span className="rounded-md bg-brand-600 text-white text-[10px] font-bold px-2 py-0.5 uppercase">
-                          {wave.status}
-                        </span>
-                      )}
-                    </div>
-                    <span
-                      className={`text-xs font-bold ${
-                        wave.isOpen ? "text-brand-700" : "text-ink-muted"
-                      }`}
-                    >
-                      {wave.quota}
-                    </span>
-                  </div>
-                  <p className="text-xs text-ink-secondary mt-1.5">
-                    {wave.period}
-                  </p>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* Persyaratan Dokumen */}
-          <div className="rounded-2xl sm:rounded-3xl border border-line-subtle bg-surface-base p-5 sm:p-8 shadow-xs flex flex-col justify-between space-y-6">
-            <div className="space-y-5">
-              <div className="flex items-center gap-2.5">
-                <HiOutlineDocumentCheck className="text-2xl text-brand-600 shrink-0" />
-                <h3 className="text-base sm:text-xl font-bold text-ink-primary">
-                  {config.requirementsTitle}
-                </h3>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                {requirements.map((req) => (
-                  <div
-                    key={req}
-                    className="flex items-start gap-2.5 rounded-xl border border-line-subtle bg-surface-subtle p-3.5"
-                  >
-                    <HiOutlineCheckCircle className="text-brand-600 text-lg shrink-0 mt-0.5" />
-                    <span className="text-xs sm:text-sm font-medium text-ink-secondary leading-snug">
-                      {req}
-                    </span>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            {/* Tombol CTA PPDB */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
-              <a
-                href={waDaftarUrl}
-                target="_blank"
-                rel="noreferrer"
-                className="min-h-12 inline-flex items-center justify-center gap-2 rounded-xl bg-brand-700 hover:bg-brand-800 text-white font-bold text-xs sm:text-sm px-5 py-3 shadow-sm transition active:scale-95"
-              >
-                <HiOutlineChatBubbleLeftRight className="text-lg shrink-0" />
-                {config.cta.registerLabel}
-              </a>
-              <a
-                href={waBrosurUrl}
-                target="_blank"
-                rel="noreferrer"
-                className="min-h-12 inline-flex items-center justify-center gap-2 rounded-xl border border-line-brand bg-brand-50 hover:bg-brand-100 text-brand-800 font-bold text-xs sm:text-sm px-5 py-3 transition active:scale-95"
-              >
-                <HiOutlineDocumentArrowDown className="text-lg shrink-0" />
-                {config.cta.brochureLabel}
-              </a>
-            </div>
+              <span>{data.registrationLabel}</span>
+              <HiOutlineArrowTopRightOnSquare className="text-lg shrink-0" />
+            </a>
           </div>
         </div>
       </div>
+
+      <AnimatePresence>
+        {isBrochureOpen && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={() => setIsBrochureOpen(false)}
+            className="fixed inset-0 z-50 bg-ink-primary/85 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6"
+          >
+            <motion.div
+              initial={{ scale: 0.95, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.95, opacity: 0 }}
+              transition={{ duration: 0.2 }}
+              onClick={(e) => e.stopPropagation()}
+              className="w-full max-w-5xl rounded-2xl bg-surface-base overflow-hidden shadow-2xl border border-line-subtle"
+            >
+              <div className="flex items-center justify-between gap-3 px-4 sm:px-5 py-3 border-b border-line-subtle">
+                <h3 className="text-xs sm:text-base font-bold text-ink-primary truncate">
+                  {data.brochureTitle}
+                </h3>
+                <div className="flex items-center gap-2 shrink-0">
+                  <a
+                    href={data.brochureImage}
+                    download
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-1.5 rounded-lg bg-brand-700 hover:bg-brand-800 text-white px-3 py-1.5 text-xs font-semibold transition"
+                  >
+                    <HiOutlineArrowDownTray className="text-sm shrink-0" />
+                    <span className="hidden xs:inline">
+                      {data.downloadLabel}
+                    </span>
+                  </a>
+                  <button
+                    type="button"
+                    onClick={() => setIsBrochureOpen(false)}
+                    aria-label="Tutup brosur"
+                    className="w-8 h-8 rounded-lg border border-line-subtle hover:bg-surface-subtle text-ink-primary flex items-center justify-center transition cursor-pointer"
+                  >
+                    <HiOutlineXMark className="text-lg" />
+                  </button>
+                </div>
+              </div>
+
+              <div className="p-2.5 sm:p-4 bg-surface-subtle max-h-[80vh] overflow-auto">
+                <div className="w-full aspect-[297/210] overflow-hidden rounded-xl bg-white">
+                  <img
+                    src={data.brochureImage}
+                    alt={data.brochureTitle}
+                    className="w-full h-full object-contain"
+                  />
+                </div>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </section>
   );
 }

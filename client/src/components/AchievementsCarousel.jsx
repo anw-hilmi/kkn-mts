@@ -4,16 +4,26 @@ import {
   HiOutlineChevronLeft,
   HiOutlineChevronRight,
 } from "react-icons/hi2";
-import { ACHIEVEMENTS_CONFIG, ACHIEVEMENTS_DATA } from "../data/schoolData";
+import { ACHIEVEMENTS_CONFIG } from "../data/schoolData";
 
 export default function AchievementsCarousel({
-  achievements = ACHIEVEMENTS_DATA,
+  achievements = [],
   config = ACHIEVEMENTS_CONFIG,
 }) {
   const [activeIndex, setActiveIndex] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
   const touchStartX = useRef(0);
   const total = achievements.length;
+
+  useEffect(() => {
+    if (isPaused || total <= 1) return;
+    const timer = setInterval(() => {
+      setActiveIndex((prev) => (prev + 1) % total);
+    }, config.autoplayMs);
+    return () => clearInterval(timer);
+  }, [isPaused, total, config.autoplayMs]);
+
+  if (!total) return null;
 
   const prevSlide = () => {
     setActiveIndex((prev) => (prev - 1 + total) % total);
@@ -22,15 +32,6 @@ export default function AchievementsCarousel({
   const nextSlide = () => {
     setActiveIndex((prev) => (prev + 1) % total);
   };
-
-  // Autoplay mengambil durasi dari config (berhenti saat hover)
-  useEffect(() => {
-    if (isPaused || total <= 1) return;
-    const timer = setInterval(() => {
-      setActiveIndex((prev) => (prev + 1) % total);
-    }, config.autoplayMs);
-    return () => clearInterval(timer);
-  }, [isPaused, total, config.autoplayMs]);
 
   const handleTouchStart = (e) => {
     touchStartX.current = e.touches[0].clientX;
@@ -42,7 +43,6 @@ export default function AchievementsCarousel({
     else if (diff < -50) prevSlide();
   };
 
-  // Posisi 3D Coverflow
   const getCoverflowStyle = (index) => {
     let offset = index - activeIndex;
     if (offset > Math.floor(total / 2)) offset -= total;
@@ -80,7 +80,6 @@ export default function AchievementsCarousel({
       className="py-14 sm:py-16 lg:py-24 bg-surface-base overflow-hidden"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
-        {/* Header */}
         <div className="text-center max-w-2xl mx-auto space-y-2.5">
           <h2 className="text-2xl sm:text-4xl font-extrabold text-ink-primary tracking-tight">
             {config.title}
@@ -90,7 +89,6 @@ export default function AchievementsCarousel({
           </p>
         </div>
 
-        {/* Stage 3D Coverflow */}
         <div
           className="relative flex items-center justify-center h-[360px] sm:h-[420px] lg:h-[440px] touch-pan-y"
           style={{ perspective: "1200px" }}
@@ -102,7 +100,6 @@ export default function AchievementsCarousel({
           {achievements.map((item, index) => {
             const style = getCoverflowStyle(index);
             const isActive = index === activeIndex;
-            const slideNumber = String(index + 1).padStart(2, "0");
 
             return (
               <article
@@ -124,7 +121,6 @@ export default function AchievementsCarousel({
                     : "border-brand-900/60 shadow-lg"
                 }`}
               >
-                {/* Foto Full Card */}
                 <img
                   src={item.image}
                   alt={item.studentName}
@@ -133,38 +129,31 @@ export default function AchievementsCarousel({
                   className="w-full h-full object-cover"
                 />
 
-                {/* Overlay Gelap Bawah untuk Keterbacaan */}
                 <div className="absolute inset-0 bg-linear-to-t from-black/85 via-black/25 to-black/15" />
 
-                {/* Badge Medali Kanan Atas */}
                 <span className="absolute top-3 right-3 inline-flex items-center gap-1 rounded-full bg-accent-gold-soft/95 border border-accent-gold/40 px-2.5 py-1 text-[11px] font-bold text-amber-900 shadow-xs">
                   <HiOutlineTrophy className="text-accent-gold text-xs" />
                   {item.medal}
                 </span>
 
-                {/* Angka Besar + Info Ringkas Kiri Bawah */}
                 <div className="absolute bottom-3.5 left-4 right-4 text-white flex items-end justify-between gap-3">
                   <div className="min-w-0 space-y-0.5">
                     <p className="text-[10px] font-bold uppercase tracking-wider text-brand-300 truncate">
-                      {item.category} • {item.year}
+                      {item.year}
                     </p>
                     <h3 className="text-sm sm:text-base font-bold leading-snug line-clamp-2">
                       {item.title}
                     </h3>
                     <p className="text-[11px] text-white/80 truncate">
-                      {item.studentName} ({item.studentClass})
+                      {item.studentName}
                     </p>
                   </div>
-                  <span className="text-4xl sm:text-5xl font-black leading-none tracking-tighter text-white/95 shrink-0">
-                    {slideNumber}
-                  </span>
                 </div>
               </article>
             );
           })}
         </div>
 
-        {/* Kontrol Navigasi (Panah + Pagination Dots) */}
         <div className="flex items-center justify-center gap-4">
           <button
             type="button"
